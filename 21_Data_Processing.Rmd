@@ -28,9 +28,11 @@ covid_cleaned$pneu_pct_of_all <- percent_of(covid_cleaned$Pneumonia.Deaths,
 covid_cleaned$pneu_pct_of_covid <- percent_of(
                                    covid_cleaned$Pneumonia.and.COVID.19.Deaths, 
                                    covid_cleaned$COVID.19.Deaths)
+
 covid_cleaned$covid_pct_of_pneu <- percent_of(
                                    covid_cleaned$Pneumonia.and.COVID.19.Deaths,
                                    covid_cleaned$Pneumonia.Deaths)
+
 ```
 
 Adding age bands so we can use numerics ages in future graphs.
@@ -40,7 +42,9 @@ covid_cleaned$age_mid <- rep(0, n_obs)
 for (obs_ind in 1:n_obs) {
   covid_cleaned$age_mid[obs_ind] <- get_age_mid(covid_cleaned$Age.Group[obs_ind])
 }
+
 head(covid_cleaned)
+
 ```
 
 Converting the age groups to factor so they're ordered properly so future plots/graphs don't misorder them.
@@ -51,6 +55,7 @@ covid_cleaned$Age.Group <- factor(covid_cleaned$Age.Group,
              "25-34 years", "35-44 years", "45-54 years", "55-64 years",
              "65-74 years", "75-84 years", "85 years and over"),
   ordered = TRUE)
+
 head(covid_cleaned)
 ```
 Performing checks on processed dataset.
@@ -70,6 +75,7 @@ table(covid_cleaned$Year)
 sum(duplicated(
   covid_cleaned[, c("Year", "Month", "Sex", "Age.Group")]
 ))
+
 ```
 
 ## Save the processed data
