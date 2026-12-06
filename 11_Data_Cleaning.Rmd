@@ -42,7 +42,7 @@ sum(is.na(covid))
 There's a lot of overlap on totals, years, months, states, genders, and the age groups. To help clean it up, I'm going to keep only the national totals by sex and another national total by 11 age groups.
 
 ```{r}
-covid <- covid[covid$Group == "By Total" &
+covid <- covid[covid$Group == "By Month" &
                      covid$State == "United States" &
                      covid$Sex != "All Sexes" &
                      covid$Age.Group != "All Ages" &
@@ -58,7 +58,7 @@ Fixing counts from being character into numeric.
 ```{r}
 count_cols <- c("COVID.19.Deaths", "Total.Deaths", "Pneumonia.Deaths",
                 "Pneumonia.and.COVID.19.Deaths")
-covid <- covid[, c("Sex", "Age.Group", count_cols)]
+covid <- covid[, c("Year","Month","Sex","Age.Group",count_cols)]
 
 for (col_name in count_cols) {
   covid[, col_name] <- clean_counts(covid[, col_name])
