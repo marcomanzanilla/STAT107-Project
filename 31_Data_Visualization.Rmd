@@ -106,9 +106,22 @@ This line plot shows the percentage of COVID-19 deaths relative to total deaths 
 ## Plot 5: Side-by-Side Line Plots for COVID-19 vs. Pneumonia Share of Deaths by Age and Sex
 
 ```{r}
-male <- covid_cleaned[covid_cleaned$Sex == "Male", ]
-female <- covid_cleaned[covid_cleaned$Sex == "Female", ]
-
+male <- data.frame(Age.Group = age_levels,
+                   covid_pct_of_all = rep(0, 11),
+                   pneu_pct_of_all = rep(0, 11))
+female <- male
+for (i in 1:11) {
+  m_rows <- covid_cleaned$Sex == "Male" & covid_cleaned$Age.Group == age_levels[i]
+  f_rows <- covid_cleaned$Sex == "Female" & covid_cleaned$Age.Group == age_levels[i]
+  male$covid_pct_of_all[i] <- percent_of(sum(covid_cleaned$COVID.19.Deaths[m_rows]),
+                                         sum(covid_cleaned$Total.Deaths[m_rows]))
+  male$pneu_pct_of_all[i] <- percent_of(sum(covid_cleaned$Pneumonia.Deaths[m_rows]),
+                                        sum(covid_cleaned$Total.Deaths[m_rows]))
+  female$covid_pct_of_all[i] <- percent_of(sum(covid_cleaned$COVID.19.Deaths[f_rows]),
+                                           sum(covid_cleaned$Total.Deaths[f_rows]))
+  female$pneu_pct_of_all[i] <- percent_of(sum(covid_cleaned$Pneumonia.Deaths[f_rows]),
+                                          sum(covid_cleaned$Total.Deaths[f_rows]))
+}
 par(mfrow = c(1, 2), mar = c(7, 4, 4, 1), oma = c(0, 0, 2, 0))
 
 
