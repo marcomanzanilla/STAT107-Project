@@ -17,7 +17,7 @@ Link to GitHub Repository for Access to All our Files: https://github.com/marcom
 
 ## ABSTRACT
 
-As our data set from the CDC shows COVID-19 provisional death counts based on age and sex, our main question that we are aiming to answer is how do different demographics (particularly age and sex) correlate with COVID-19 mortality rates. Our current base visualizations show that there is an upward trend of increasing age groups having higher COVID-19 death counts as well as a positive correlation in percentage of total deaths accounting for either deaths by COVID-19 or Pneumonia for both sexes. Additionally, males typically have higher death counts compared to females, except for the oldest age group.
+We use CDC provisional death counts to ask how age and sex relate to deaths involving COVID-19 and pneumonia in the United States from January 2020 to September 2023. Each observation is the number of deaths in one month for one sex and one age group, and there was 990 observations. Raw counts mostly follow how many people die in each group, so we study the share of all deaths that involve COVID-19 or pneumonia instead. The COVID-19 share rises steeply with age and levels off after about age 45. Sex has only a small effect, as within the same month, a male death has about 1.1 times the odds of being a COVID-19 death compared with a female death. Timing matters more than either one, and the age pattern changed from year to year. COVID-19 and pneumonia account for similar shares of deaths overall, but COVID-19 was higher only in 2021 and was much lower in 2023.
 
 ## INTRODUCTION
 
@@ -27,38 +27,28 @@ Our central question that motivates our analysis: How do different demographics 
 
 This analysis will benefit the CDC, hospitals, and public health research because analysis of this data can be possibly used to determine who needs special attention based on their demographics and symptoms. We are trying to test a hypothesis because certain demographics of individuals appear to have a higher association with COVID-19 due to greater proportion of deaths, and we are trying to classify that demographic based on our analysis. Although we cannot directly conclude that their is a causation effect of certain demographics having a higher or lower likelihood of dying from these diseases, looking at the associations can open up assessing what possible contributing factors could be resulting in these higher and lower associations for certain demographics.
 
-Thus, for our future analysis, we hope to train and test a linear regression model that can look at the current data patterns and see if certain age demographics or sexes are likely or not likely to predict higher (or lower) associations with COVID-19 or Pneumonia deaths.
+To answer this question, we compare the share of all deaths that involve COVID-19 or pneumonia across 11 age groups and both sexes, and we account for time, since the pandemic came in waves. We use hypothesis tests (chi-square, trend, correlation and paired t-tests) to compare groups, a logistic regression to estimate age and sex effects within the same month, and a linear regression checked on held-out data to see how well these factors predict the COVID-19 share.
 
 
 ## EXECUTIVE SUMMARY
 
-* There is a significant increase in death counts by COVID-19 and Pneumonia, as well as Total Deaths, starting with the age demographic of age 50 years old and above.
-* Measuring the percent of total deaths that are COVID-19 and Pneumonia respectively, for both males and females, there is an increase in percentage of COVID-19 deaths and percentage of Pneumonia deaths as age demographics increase. In particular, the proportion of deaths increases drastically during the 20 years old - 40 years old age groups and begins stabilizing around the 60 years old and above age groups.
-* Males have higher deaths counts for COVID-19, Pneumonia, and total deaths compared to females up until age 85. Women have a higher mortality rate when they are older than 85 years old.
-* We can infer that the correlation between age demographics and significant changes in COVID-19 deaths is more significant than the correlation between sex demographics and significant changes in COVID-19 deaths.
-
 ## DATA
 
 * The Data available for this analysis: Provisional COVID-19 Deaths by Age and Sex
-* We retrieved this dataset from the CDC.gov website. The data comes from the United States.
-* There are 16 variables and 137700 Observations available.
-* Variables of Interest: Sex, Age Groups, Total Deaths, COVID-19 Deaths, Pneumonia Deaths
-Steps for Data Cleaning:
-1) Check how many values are missing in the dataset to know where to begin cleaning.
-2) To address overlaps for rows in totals, years, months, states, genders, and the age groups, the national totals by sex and the national totals by 11 different age groups.
-3) The death counts for Total Deaths, COVID-19 Deaths, Pneumonia Deaths, Pneumonia and COVID-19 Deaths were converted from character values to numeric values.
-4) Rows with missing counts were removed (Used Remove(NA) function code discussed in class)
-5) Recheck dataset dimensions and check if there are missing values to see if removing missing counts code worked.
+* We retrieved this dataset from the CDC.gov website (https://data.cdc.gov/NCHS/Provisional-COVID-19-Death-Counts-by-Sex-Age-and-S/9bhg-hcku, version dated October 27, 2026). The data comes from the United States.
+* The raw file has 16 variables and 137700 observations. After cleaning, 990 observations remain.
+* Variables of Interest: Year, Month, Sex, Age Groups, Total Deaths, COVID-19 Deaths, Pneumonia Deaths
 
-Steps for Data Preprocessing: For Structure and Analysis Preparation
-1) Calculated the percentage total deaths that are COVID-19 deaths, percentage total deaths that are pneumonia deaths, and the percentage of Pneumonia and COVID-19 deaths that are only pneumonia deaths.
-2) Found the middle age for each of the 11 age groups so that age can be used as numeric value instead of categorical data for future analyses. 
-3) The age groups were converted into factors with levels so that age groups are ordered properly for plots/graphs
+Each observation in our analysis is a count of deaths in one month, for one sex and one age group, for the whole United States. There are 990 of them: 45 months (January 2020 to September 2023), 2 sexes and 11 age groups. The counts are numbers of deaths, not numbers of people. Pneumonia deaths include deaths that also involve COVID-19, so those two counts overlap.
 
-* The dataset data is not simulated and was retrieved via real census on people from the CDC.
+To clean the data, we first checked how many values were missing to know where to begin. To address the overlaps between totals, years, months, states, sexes and age groups, we kept only the national monthly rows for each sex and for the 11 age groups. We then converted the death counts for total deaths, COVID-19 deaths, pneumonia deaths, and pneumonia and COVID-19 deaths from character to numeric values, and removed rows with a missing count (none of the 990 rows had one). Finally, we rechecked the dimensions and missing values to confirm the cleaning worked.
+
+For processing, we calculated the percent of total deaths that are COVID-19 deaths, the percent that are pneumonia deaths, and the percent of COVID-19 deaths that also involve pneumonia. We also found the middle age for each of the 11 age groups so that age can be used as a number instead of a category, and converted the age groups to an ordered factor so that plots show them in the right order.
+
+* The dataset is not simulated. It consists of real provisional death counts reported by the CDC.
 * Dataset before any cleaning and preprocessing: [Provisional_COVID-19_Deaths_by_Sex_and_Age_20261027.csv]
 * Dataset preprocessing rmd file [21_Data_Processing.Rmd]
-* Our fully cleaned dataset is loaded into [22.DataSaving.RData] and the dataset is called [covid_cleaned]
+* Our fully cleaned dataset is loaded into [22_DataSaving.RData] and the dataset is called [covid_cleaned]
 
 ## VISUALIZATIONS
 * To view analysis on visualizations, go to [31_Data_Visualization.Rmd] file. You are also able to knit to to PDF
