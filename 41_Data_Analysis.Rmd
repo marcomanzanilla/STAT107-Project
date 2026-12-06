@@ -102,6 +102,34 @@ kable(age_year_result, digits = c(0, 1, 0, 0, 3, 0))
 
 The age distribution of COVID-19 deaths differed across years (V = `r round(cramers_v(age_year_tab), 3)`). In 2021, people under 65 made up a larger part of COVID-19 deaths than in 2020, 2022 or 2023.
 
+
+## Test 2: Paired t-test, COVID-19 share vs. pneumonia share
+
+We wanted to know whether COVID-19 and pneumonia make up different shares of deaths. Every row has both shares, so we can subtract one from the other (COVID-19 minus pneumonia) and test whether the average difference is zero. This is a paired t-test, which is the same as a one-sample t-test on the differences. We run it on all rows first, then year by year to see if the answer changes over time.
+
+```{r}
+diff_share <- covid_cleaned$covid_pct_of_all - covid_cleaned$pneu_pct_of_all
+t.test(x = diff_share, mu = 0)
+
+for (yr in c(2020, 2021, 2022, 2023)) {
+  d <- diff_share[covid_cleaned$Year == yr]
+  test_res <- t.test(x = d, mu = 0)
+  print(c(Year = yr, Mean.Diff = round(mean(d), 2), p.value = test_res$p.value))
+}
+```
+
+```{r, fig.width=6, fig.height=4}
+boxplot(diff_share ~ covid_cleaned$Year,
+        xlab = "Year", ylab = "COVID-19 minus pneumonia (% points)",
+        main = "Difference in share of deaths by year")
+abline(h = 0, lty = 2)
+```
+
+Pneumonia deaths in this dataset include deaths that also list COVID-19, so the two shares overlap. Rows from the same month are also not independent, so the p-values are optimistic and we focus on the size of the difference. 
+
+Overall, COVID-19 made up slightly less of all deaths than pneumonia, about 0.73 percentage points less on average (95% CI -0.94 to -0.52, p < 0.001). That is small compared with shares that run from about 1% to 10%. The gap changes by year, though. COVID-19 was a bit lower than pneumonia in 2020 (-0.50) and 2022 (-0.81), higher in 2021 (+0.87), and much lower in 2023 (-3.06). The 2020 result (p = 0.031) is the weakest, so we would not lean on it. Rows from the same month are not independent, so the p-values are on the optimistic side, and the size of the differences is the better thing to look at. Pneumonia deaths also include deaths that mention COVID-19, so the two shares overlap and this comparison is descriptive.
+
+
 ## Test 3: Chi-square test for trend across age groups
 
 Does the COVID-19 share of deaths rise steadily with age? A regular chi-square test only says the groups differ. The test for trend (`prop.trend.test`) asks specifically whether the share goes up (or down) in a straight line across the ordered age groups. Age-group midpoints are the scores. We run it on all years combined, on each year separately (time), and on each sex.
@@ -382,3 +410,4 @@ The predictions follow the actual values closely along the 45-degree line. The r
 2. **Age is the strongest demographic factor.** The COVID-19 share rises with age in every year (Tests 3 and 5). Within the same month, deaths among 45-84 year olds have roughly 2.4 times the odds of being COVID-19 deaths compared with 25-34 year olds (Model 6). The rise levels off after about age 45, so a straight-line age effect is not enough (Model 8).
 3. **Sex has a small but statistically significant effect.** Male deaths have slightly higher odds of being COVID-19 deaths (Model 6). Sex adds much less to the models than age does (Model 8). The higher female COVID-19 count at 85+ in our earlier plots reflects there being more women in that age group, not a higher female COVID-19 share.
 4. **The age pattern changed over time.** In 2021, middle-aged adults were hit hardest relative to older adults (Test 3), and an age x year interaction significantly improves both the logistic model (Model 8) and the predictions (Model 10)
+5. **COVID-19 and pneumonia account for similar shares of deaths overall**, but which one is larger depends on the year (Test 2). COVID-19 was slightly lower in 2020 and 2022, higher in 2021, and much lower in 2023.
