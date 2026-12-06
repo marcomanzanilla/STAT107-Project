@@ -57,4 +57,5 @@ These files are saved automatically by R, and are not needed to reproduce the re
     1. 11_Data_Cleaning.Rmd
     2. 21_Data_Processing.Rmd
     3. 31_Data_Visualization.Rmd
-    4. FinalReport.Rmd
+    4. 41_Data_Analysis.Rmd
+    5. FinalReport.Rmd

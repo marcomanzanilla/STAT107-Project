@@ -1,0 +1,384 @@
+---
+title: "41_Data_Analysis"
+author: "Tirth P, Riya A, Marco M"
+date: "2026-12-05"
+output:
+  pdf_document: default
+  html_document: default
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, fig.align = "center")
+source("00_requirements.R")
+source("01_funct_Data_Processing.R")
+```
+
+This file runs the statistical tests and models for our central question: How do age and sex relate to COVID-19 Deaths, once we also account for time?
+
+Throughout, the outcome is the **COVID-19 share of deaths** (COVID-19 deaths out of all deaths in a group), not the raw COVID-19 count. Raw counts mostly track how many people in a group die overall (for example, there are more women than men aged 85+), so a share is a fairer way to compare groups.
+
+##Loading the dataset
+
+"Covid_cleaned" now also includes month as a factor of time. It also has sex and age groups for the whole United States.
+
+```{r}
+load("22_DataSaving.RData")
+dim(covid_cleaned)
+
+```
+
+Although the dataset already have Year and Month, I am adding a few more in order to accurately use the models.
+
+* `Non.COVID.Deaths`: total deaths minus COVID-19 deaths. The logistic regression models COVID-19 deaths out of all deaths, so it needs both counts.
+* `Period`: the year and month together as one category. In the models this gives every month its own baseline COVID-19 level, which captures the pandemic waves. Since the waves do not follow a straight line, a numeric slope would not fit.
+* `Year_f`: the year as a category, used to test whether the age pattern changed from year to year.
+* `time_index`: months since the start (January 2020 = 1), used for the x-axis of the time plots.
+* `Sex` as a factor (female is the reference level), and `age_group`, an **unordered** copy of `Age.Group`. R treats an ordered factor with polynomial contrasts, which are hard to interpret, so the models use `age_group`, with every age group compared to the 25-34 year olds.
+
+```{r}
+covid_cleaned$Non.COVID.Deaths <- covid_cleaned$Total.Deaths - covid_cleaned$COVID.19.Deaths
+covid_cleaned$Period     <- factor(make_period(covid_cleaned$Year, covid_cleaned$Month))
+covid_cleaned$Year_f     <- factor(covid_cleaned$Year)
+covid_cleaned$time_index <- (covid_cleaned$Year - 2020) * 12 + covid_cleaned$Month
+covid_cleaned$Sex        <- factor(covid_cleaned$Sex, levels = c("Female", "Male"))
+covid_cleaned$age_group  <- factor(as.character(covid_cleaned$Age.Group),
+                                   levels = age_levels)
+covid_cleaned$age_group  <- relevel(covid_cleaned$age_group, ref = "25-34 years")
+
+# sort by time so the time plots draw lines in order
+covid_cleaned <- covid_cleaned[order(covid_cleaned$time_index, covid_cleaned$Sex,
+                                     covid_cleaned$Age.Group), ]
+rownames(covid_cleaned) <- NULL
+nlevels(covid_cleaned$Period)
+levels(covid_cleaned$age_group)
+```
+
+# Part 1: Statistical tests
+
+## Test 1: Chi-square tests of independence
+
+
+For each variable, we build a table of COVID-19 deaths vs. all other deaths. The null hypothesis is that the COVID-19 share is the same in every group.
+
+```{r}
+sex_tab  <- covid_status_table(covid_cleaned, "Sex")
+age_tab  <- covid_status_table(covid_cleaned, "Age.Group")
+year_tab <- covid_status_table(covid_cleaned, "Year")
+sex_tab
+year_tab
+```
+
+Because the tables contain millions of deaths, even tiny differences will give p-values near zero. So we also report **Cramer's V**, an effect size between 0 which is no association and 1 which is complete association. It is on the same scale for every table, so it shows which variable matters most. The chi-square test also assumes every expected count is at least 5, so we check the smallest expected count.
+
+```{r}
+chisq_results <- rbind(chisq_summary(sex_tab, "Sex"),
+                       chisq_summary(age_tab, "Age group"),
+                       chisq_summary(year_tab, "Year (time)"))
+chisq_table <- chisq_results
+chisq_table$p.value <- fmt_p(chisq_table$p.value)
+kable(chisq_table, digits = c(0, 1, 0, 0, 3, 0),
+      caption = "Chi-square tests: COVID-19 vs. other deaths")
+```
+
+```{r, fig.width=6, fig.height=4}
+barplot(chisq_results$Cramers.V,
+        names.arg = chisq_results$Comparison,
+        col = c("gray60", "darkred", "darkblue"),
+        ylab = "Cramer's V",
+        main = "Strength of association with dying of COVID-19")
+```
+
+All three tests reject independence with p value < 0.001, and the expected-count assumption holds. The effect sizes are ranked **year (V = `r round(chisq_results$Cramers.V[3], 3)`) > age group (V = `r round(chisq_results$Cramers.V[2], 3)`) > sex (V = `r round(chisq_results$Cramers.V[1], 3)`)**. When a death happened is the strongest factor, then age, while sex has a very small effect even though it is statistically significant.
+
+**Did the age makeup of COVID-19 deaths change over time?**
+
+```{r}
+age_year_tab <- xtabs(COVID.19.Deaths ~ Age.Group + Year, data = covid_cleaned)
+round(100 * prop.table(age_year_tab, margin = 2), 1)   # % of each year's COVID deaths
+age_year_result <- chisq_summary(age_year_tab, "Age group x year (COVID deaths)")
+age_year_result$p.value <- fmt_p(age_year_result$p.value)
+kable(age_year_result, digits = c(0, 1, 0, 0, 3, 0))
+```
+
+The age distribution of COVID-19 deaths differed across years (V = `r round(cramers_v(age_year_tab), 3)`). In 2021, people under 65 made up a larger part of COVID-19 deaths than in 2020, 2022 or 2023.
+
+## Test 3: Chi-square test for trend across age groups
+
+Does the COVID-19 share of deaths rise steadily with age? A regular chi-square test only says the groups differ. The test for trend (`prop.trend.test`) asks specifically whether the share goes up (or down) in a straight line across the ordered age groups. Age-group midpoints are the scores. We run it on all years combined, on each year separately (time), and on each sex.
+
+```{r}
+trend_results <- trend_summary(covid_cleaned, "All years")
+for (yr in sort(unique(covid_cleaned$Year))) {
+  trend_results <- rbind(trend_results,
+                         trend_summary(covid_cleaned[covid_cleaned$Year == yr, ],
+                                       as.character(yr)))
+}
+for (sex in levels(covid_cleaned$Sex)) {
+  trend_results <- rbind(trend_results,
+                         trend_summary(covid_cleaned[covid_cleaned$Sex == sex, ],
+                                       sex))
+}
+trend_table <- trend_results
+trend_table$p.value <- fmt_p(trend_table$p.value)
+kable(trend_table, digits = c(0, 1, 0, 2, 2),
+      col.names = c("Group", "Chi-square (trend)", "p-value",
+                    "% COVID, under 1", "% COVID, 85+"),
+      caption = "Chi-square test for trend in COVID-19 share across age")
+```
+
+The trend test only checks for a straight-line trend, so we also plot the share by age for each year to see the actual shape.
+
+```{r, fig.width=7, fig.height=5}
+year_age <- aggregate(cbind(COVID.19.Deaths, Total.Deaths) ~ Year + Age.Group,
+                      data = covid_cleaned, FUN = sum)
+year_age$pct <- percent_of(year_age$COVID.19.Deaths, year_age$Total.Deaths)
+share_mat <- unclass(xtabs(pct ~ Age.Group + Year, data = year_age))
+
+par(mar = c(8, 4, 4, 1))
+matplot(1:11, share_mat, type = "b", pch = 16, lty = 1,
+        col = c("black", "darkred", "darkblue", "darkgreen"),
+        xaxt = "n", xlab = "", ylab = "COVID-19 % of all deaths",
+        main = "COVID-19 share of deaths by age, for each year")
+axis(1, at = 1:11, labels = age_levels, las = 2, cex.axis = 0.7)
+mtext("Age Group", side = 1, line = 6)
+legend("topleft", legend = colnames(share_mat),
+       col = c("black", "darkred", "darkblue", "darkgreen"), lty = 1, pch = 16)
+par(mar = c(5, 4, 4, 2))
+```
+
+The upward trend with age is significant overall, in every year, and for both sexes. The straight-line trend is much weaker for females (chi-square = `r round(trend_results$Chi.Square[trend_results$Group == "Female"], 0)` vs. `r round(trend_results$Chi.Square[trend_results$Group == "Male"], 0)` for males). The female 85+ group contains a large part of all female deaths and has a lower COVID-19 share, which flattens a straight line fit across age. The plot shows the shape is not the same every year. In 2020, 2022 and 2023 the share climbs and then levels off in the oldest groups. In 2021 it peaks at ages 45-54 and then falls for the oldest groups, which fits older adults being vaccinated first. So the age pattern **changes over time**, and Model 8 tests this formally.
+
+## Test 5: Correlation tests (Pearson and Spearman)
+
+Pearson's r measures a straight-line relationship. Spearman's rho only asks whether the two variables rise together (a monotonic relationship), so it does not need a straight line and is less sensitive to outliers. We report both.
+
+```{r}
+# Age vs COVID share, per year: 22 sex x age groups in each year
+year_sex_age <- aggregate(cbind(COVID.19.Deaths, Pneumonia.Deaths, Total.Deaths) ~
+                            Year + Sex + Age.Group + age_mid,
+                          data = covid_cleaned, FUN = sum)
+year_sex_age$covid_pct <- percent_of(year_sex_age$COVID.19.Deaths,
+                                     year_sex_age$Total.Deaths)
+
+# All-time totals for each of the 22 sex x age groups
+all_time <- aggregate(cbind(COVID.19.Deaths, Pneumonia.Deaths, Total.Deaths) ~
+                        Sex + Age.Group + age_mid,
+                      data = covid_cleaned, FUN = sum)
+all_time$covid_pct <- percent_of(all_time$COVID.19.Deaths, all_time$Total.Deaths)
+all_time$pneu_pct  <- percent_of(all_time$Pneumonia.Deaths, all_time$Total.Deaths)
+
+cor_results <- cor_summary(all_time$age_mid, all_time$covid_pct,
+                           "Age vs COVID share, all years")
+for (yr in sort(unique(year_sex_age$Year))) {
+  one_year <- year_sex_age[year_sex_age$Year == yr, ]
+  cor_results <- rbind(cor_results,
+                       cor_summary(one_year$age_mid, one_year$covid_pct,
+                                   paste("Age vs COVID share,", yr)))
+}
+
+# COVID share vs pneumonia share: across the 22 groups, and across the 45 months
+national <- aggregate(cbind(COVID.19.Deaths, Pneumonia.Deaths, Total.Deaths) ~
+                        time_index + Period,
+                      data = covid_cleaned, FUN = sum)
+national <- national[order(national$time_index), ]
+national$covid_pct <- percent_of(national$COVID.19.Deaths, national$Total.Deaths)
+national$pneu_pct  <- percent_of(national$Pneumonia.Deaths, national$Total.Deaths)
+
+cor_results <- rbind(cor_results,
+                     cor_summary(all_time$covid_pct, all_time$pneu_pct,
+                                 "COVID vs pneumonia share, 22 groups"),
+                     cor_summary(national$covid_pct, national$pneu_pct,
+                                 "COVID vs pneumonia share, 45 months"))
+cor_table <- cor_results
+cor_table$Pearson.p  <- fmt_p(cor_table$Pearson.p)
+cor_table$Spearman.p <- fmt_p(cor_table$Spearman.p)
+kable(cor_table, digits = 3, caption = "Correlation tests")
+```
+
+```{r, fig.width=7, fig.height=4.5}
+month_ticks <- seq(1, nrow(national), by = 6)
+plot(national$time_index, national$covid_pct, type = "l", lwd = 2, col = "darkred",
+     ylim = c(0, max(national$covid_pct, national$pneu_pct)),
+     xaxt = "n", xlab = "Month", ylab = "% of all deaths",
+     main = "COVID-19 and pneumonia share of U.S. deaths over time")
+lines(national$time_index, national$pneu_pct, lwd = 2, col = "darkblue")
+axis(1, at = national$time_index[month_ticks],
+     labels = as.character(national$Period)[month_ticks], cex.axis = 0.8)
+legend("topright", legend = c("COVID-19", "Pneumonia"),
+       col = c("darkred", "darkblue"), lwd = 2)
+```
+
+Age is strongly and positively correlated with the COVID-19 share overall (Spearman rho = `r round(cor_results$Spearman.rho[1], 2)`) and in every year. The correlation is weakest in 2021 (rho = `r round(cor_results$Spearman.rho[cor_results$Comparison == "Age vs COVID share, 2021"], 2)`), matching the 2021 dip for the oldest groups in Test 3. The time plot shows the waves (winter 2020-21, the Delta wave in late 2021, Omicron in early 2022) and that pneumonia deaths rose and fell with COVID-19.
+
+# Part 2: Models
+
+## Model 6: Logistic regression (binomial, adjusting for time)
+
+Each row of `covid_cleaned` is a group of deaths in one month, with some COVID-19 deaths and some non-COVID deaths. A binomial logistic regression models exactly this: `cbind(COVID deaths, non-COVID deaths)`. Predictors:
+
+* `age_group` (compared with 25-34 year olds),
+* `Sex` (male compared with female),
+* `Period` (one effect for each month). This handles time: every month gets its own baseline COVID-19 level, so the waves are accounted for, and the age and sex effects are compared *within the same month*.
+
+```{r}
+logit_binom <- glm(cbind(COVID.19.Deaths, Non.COVID.Deaths) ~ age_group + Sex + Period,
+                   family = binomial, data = covid_cleaned)
+dispersion_ratio(logit_binom)
+```
+
+**Assumption check:** A binomial model assumes the dispersion ratio is about 1. Here it is `r round(dispersion_ratio(logit_binom), 1)`, so the data vary much more than a pure binomial model expects. This is common with large grouped counts, because deaths in the same group and month are not independent. If we ignored it, the standard errors would be far too small.
+
+```{r}
+logit_main <- glm(cbind(COVID.19.Deaths, Non.COVID.Deaths) ~ age_group + Sex + Period,
+                  family = quasibinomial, data = covid_cleaned)
+
+# Odds ratios with 95% confidence intervals (age and sex only; the 44 month
+# effects are left out of the table)
+or_table <- exp(cbind(coef(logit_main), confint.default(logit_main)))
+colnames(or_table) <- c("Odds.Ratio", "Lower.95", "Upper.95")
+or_table <- or_table[grep("^age_group|^Sex", rownames(or_table)), ]
+kable(or_table, digits = 2,
+      caption = "Odds ratios (reference: female, 25-34 years, same month)")
+```
+
+```{r, fig.width=7, fig.height=4.5}
+age_or <- or_table[grep("^age_group", rownames(or_table)), ]
+age_or <- rbind(age_or, "age_group25-34 years" = c(1, 1, 1))  # reference group
+age_or <- age_or[paste0("age_group", age_levels), ]
+
+par(mar = c(8, 4, 4, 1))
+plot(1:11, age_or[, "Odds.Ratio"], log = "y", pch = 16, col = "darkred",
+     ylim = range(age_or), xaxt = "n", xlab = "",
+     ylab = "Odds ratio (log scale)",
+     main = "Odds a death is COVID-19, vs. 25-34 year olds (same month)")
+segments(1:11, age_or[, "Lower.95"], 1:11, age_or[, "Upper.95"], col = "darkred")
+abline(h = 1, lty = 2)
+axis(1, at = 1:11, labels = age_levels, las = 2, cex.axis = 0.7)
+mtext("Age Group", side = 1, line = 6)
+par(mar = c(5, 4, 4, 2))
+```
+
+**Interpretation.** Compared with 25-34 year olds who died in the same month, a death among 45-84 year olds was about `r round(min(age_or[c("age_group45-54 years", "age_group55-64 years", "age_group65-74 years", "age_group75-84 years"), 1]), 1)` to `r round(max(age_or[c("age_group45-54 years", "age_group55-64 years", "age_group65-74 years", "age_group75-84 years"), 1]), 1)` times as likely (in odds) to be from COVID-19. The odds level off after age 45 and dip slightly for 85+ (OR = `r round(age_or["age_group85 years and over", 1], 2)`). Children and infants have much lower odds. A male death has `r round(or_table["SexMale", 1], 2)` times the odds of being a COVID-19 death compared with a female death of the same age in the same month (95% CI `r round(or_table["SexMale", 2], 2)` to `r round(or_table["SexMale", 3], 2)`). That is a real but modest sex effect, much smaller than the age effects.
+
+**Does the model fit?** It explains `r round(deviance_explained(logit_main), 1)`% of the deviance (a pseudo R-squared for logistic regression). Below are the observed and fitted COVID-19 shares over time for two example groups, plus observed vs. fitted for all rows.
+
+```{r, fig.width=7, fig.height=4.5}
+covid_cleaned$fit_logit <- 100 * fitted(logit_main)
+
+old_grp <- covid_cleaned$Sex == "Male" & covid_cleaned$age_group == "75-84 years"
+mid_grp <- covid_cleaned$Sex == "Male" & covid_cleaned$age_group == "35-44 years"
+
+plot(covid_cleaned$time_index[old_grp], covid_cleaned$covid_pct_of_all[old_grp],
+     pch = 16, col = "darkred",
+     ylim = c(0, max(covid_cleaned$covid_pct_of_all[old_grp | mid_grp])),
+     xlab = "Months since Jan 2020", ylab = "COVID-19 % of all deaths",
+     main = "Observed (points) vs. logistic model (lines), males")
+lines(covid_cleaned$time_index[old_grp], covid_cleaned$fit_logit[old_grp],
+      col = "darkred", lwd = 2)
+points(covid_cleaned$time_index[mid_grp], covid_cleaned$covid_pct_of_all[mid_grp],
+       pch = 16, col = "darkblue")
+lines(covid_cleaned$time_index[mid_grp], covid_cleaned$fit_logit[mid_grp],
+      col = "darkblue", lwd = 2)
+legend("topright", legend = c("75-84 years", "35-44 years"),
+       col = c("darkred", "darkblue"), lwd = 2, pch = 16)
+```
+
+```{r, fig.width=8, fig.height=4}
+par(mfrow = c(1, 2))
+plot(covid_cleaned$fit_logit, covid_cleaned$covid_pct_of_all, pch = 16, cex = 0.5,
+     xlab = "Fitted %", ylab = "Observed %", main = "Observed vs. fitted")
+abline(0, 1, col = "red", lwd = 2)
+plot(covid_cleaned$fit_logit, residuals(logit_main, type = "pearson"),
+     pch = 16, cex = 0.5, xlab = "Fitted %", ylab = "Pearson residual",
+     main = "Residuals vs. fitted")
+abline(h = 0, col = "red", lwd = 2)
+par(mfrow = c(1, 1))
+```
+
+The model follows the waves well for both groups, because the month effects carry the timing. It misses part of the 2021 Delta wave for the 35-44 group: it uses the same age effect in every month, but in 2021 middle-aged adults were hit harder relative to older adults. Model 8 tests whether letting the age effect change by year fixes this.
+
+## Model 7: Linear regression with time, tested on held-out data
+
+Here the outcome is `covid_pct_of_all` (a percent) and we use ordinary linear regression (`lm`). To measure real predictive accuracy and not just fit, we randomly split the 990 rows into an **80% training set** and a **20% test set**. Each model is fit on the training set only and judged on the test set, which it has never seen.
+
+```{r}
+set.seed(107)
+n_obs <- nrow(covid_cleaned)
+train_ind <- sample(1:n_obs, size = round(0.8 * n_obs))
+train <- covid_cleaned[train_ind, ]
+test  <- covid_cleaned[-train_ind, ]
+c(train = nrow(train), test = nrow(test))
+all(unique(test$Period) %in% unique(train$Period))  # every test month seen in training
+```
+
+We compare models of increasing complexity, from no predictors up to age, sex, month and an age x year interaction:
+
+```{r}
+lm_formulas <- list(
+  "Mean only (baseline)"         = covid_pct_of_all ~ 1,
+  "Age + sex"                    = covid_pct_of_all ~ age_group + Sex,
+  "Age + sex + year"             = covid_pct_of_all ~ age_group + Sex + Year_f,
+  "Age + sex + month"            = covid_pct_of_all ~ age_group + Sex + Period,
+  "Age + sex + month + age x year" = covid_pct_of_all ~ age_group + Sex + Period +
+                                     age_group:Year_f
+)
+lm_fits <- lapply(lm_formulas, function(f) lm(f, data = train))
+
+# predict() can warn about the age x year model being "rank-deficient";
+# as in Model 8 this is only the 3 redundant year columns, so the
+# predictions are still correct and the warning is suppressed.
+test_preds <- lapply(lm_fits, function(m) suppressWarnings(predict(m, newdata = test)))
+
+baseline <- mean(train$covid_pct_of_all)
+lm_results <- data.frame(
+  Model = names(lm_fits),
+  Coefficients = sapply(lm_fits, function(m) sum(!is.na(coef(m)))),
+  Train.RMSE = sapply(lm_fits, function(m) rmse(train$covid_pct_of_all, fitted(m))),
+  Test.RMSE = sapply(test_preds, function(p) rmse(test$covid_pct_of_all, p)),
+  Test.R2 = sapply(test_preds, function(p) r_squared(test$covid_pct_of_all, p, baseline)),
+  row.names = NULL
+)
+kable(lm_results, digits = c(0, 0, 2, 2, 3),
+      caption = "Linear regression: training vs. test performance (RMSE in percentage points)")
+```
+
+```{r, fig.width=7, fig.height=4}
+par(mar = c(5, 12, 4, 2))
+barplot(rev(lm_results$Test.RMSE), names.arg = rev(lm_results$Model),
+        horiz = TRUE, las = 1, col = "darkblue", cex.names = 0.7,
+        xlab = "Test RMSE (percentage points, lower is better)",
+        main = "Prediction error on held-out data")
+par(mar = c(5, 4, 4, 2))
+```
+
+Test RMSE is the typical size of a prediction error, in percentage points of the COVID-19 share. Age and sex alone cut the error from `r round(lm_results$Test.RMSE[1], 2)` to `r round(lm_results$Test.RMSE[2], 2)`. Adding the year helps a little, and adding the **month** helps far more (`r round(lm_results$Test.RMSE[4], 2)`). Letting the age effect change by year gives the best model: test RMSE = `r round(lm_results$Test.RMSE[5], 2)` and test R-squared = `r round(lm_results$Test.R2[5], 3)`. It explains about `r round(100 * lm_results$Test.R2[5])`% of the variation in data it was not trained on. The test error is somewhat higher than the training error for the month-based models. That is expected for models with many coefficients, but their test error is still far below the simpler models, so the extra terms capture real patterns and not just noise.
+
+
+**Assumption checks for the best model.** Linear regression assumes errors with constant spread (residuals vs. fitted) that are roughly normal (Q-Q plot).
+
+```{r, fig.width=8, fig.height=4}
+best_lm <- lm_fits[[5]]
+par(mfrow = c(1, 2))
+plot(best_lm, which = 1)
+plot(best_lm, which = 2)
+par(mfrow = c(1, 1))
+```
+
+```{r, fig.width=5, fig.height=5}
+best_pred <- test_preds[[5]]
+plot(best_pred, test$covid_pct_of_all, pch = 16, cex = 0.6, col = "darkblue",
+     xlab = "Predicted COVID-19 %", ylab = "Actual COVID-19 %",
+     main = "Test set: predicted vs. actual")
+abline(0, 1, col = "red", lwd = 2)
+sum(best_pred < 0)   # number of impossible negative predictions
+```
+
+The predictions follow the actual values closely along the 45-degree line. The residual plots show the usual weak points of a linear model for percentages. The spread of the errors is not constant: it is larger during the big waves, when shares are high. The Q-Q plot shows heavier tails than a normal distribution. `r sum(best_pred < 0)` test predictions were below 0%, which is impossible for a share. Model 6 (logistic regression) avoids these problems because it is built for proportions. So we use the linear model for prediction accuracy and Model 6 for the statistical conclusions.
+
+
+# Summary of findings
+
+1. **Time (pandemic waves) is the strongest factor** in whether a death was due to COVID-19. It has the largest Cramer's V (Test 1), explains the most deviance (Model 8), and gives the largest drop in prediction error (Model 10).
+2. **Age is the strongest demographic factor.** The COVID-19 share rises with age in every year (Tests 3 and 5). Within the same month, deaths among 45-84 year olds have roughly 2.4 times the odds of being COVID-19 deaths compared with 25-34 year olds (Model 6). The rise levels off after about age 45, so a straight-line age effect is not enough (Model 8).
+3. **Sex has a small but statistically significant effect.** Male deaths have slightly higher odds of being COVID-19 deaths (Model 6). Sex adds much less to the models than age does (Model 8). The higher female COVID-19 count at 85+ in our earlier plots reflects there being more women in that age group, not a higher female COVID-19 share.
+4. **The age pattern changed over time.** In 2021, middle-aged adults were hit hardest relative to older adults (Test 3), and an age x year interaction significantly improves both the logistic model (Model 8) and the predictions (Model 10)

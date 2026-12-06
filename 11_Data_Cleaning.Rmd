@@ -84,7 +84,6 @@ Final Checks on the dataset dimensions and missing rows.
 ```{r}
 dim(covid)
 sum(is.na(covid))
-covid
 ```
 
 
