@@ -18,7 +18,7 @@ Additional CDC dataset, not used in the analysis so far
 Installs (if not already installed) and loads the packages used, which are knitr and rmarkdown. The analysis itself uses base R only
 
 #### 01_funct_Data_Processing.R
-Holds the functions 'clean_counts(), percent_of(), get_age_mid()'
+Holds the helper functions used across the analysis: clean_counts(), percent_of(), get_age_mid(), make_period(), covid_status_table(), cramers_v(), chisq_summary(), trend_summary(), cor_summary(), f_test_summary(), deviance_explained(), dispersion_ratio(), rmse(), r_squared(), and fmt_p(), plus the age_levels vector. Each function is commented with its inputs and outputs
 
 #### 11_Data_Cleaning.Rmd
 Reads the raw CSV, keeps national totals by sex and age group, converts counts to numbers, and saves 12_DataSaving.RData
@@ -34,6 +34,9 @@ Processed dataset used for plots and the report
 
 #### 31_Data_Visualization.Rmd (and .pdf)
 Preliminary plots and interpretations
+
+#### 41_Data_Analysis.Rmd (and .pdf)
+Statistical tests and models. Includes chi-square tests of independence, a paired t-test comparing the COVID-19 and pneumonia shares of deaths, a chi-square test for trend across age, correlation tests, a logistic regression of the COVID-19 share on age, sex and month, and a linear regression tested on held-out data. Loads 22_DataSaving.RData
 
 #### FinalReport.Rmd (and .pdf)
 Half-way report including the abstract, introduction, executive summary, data, visualization, and analysis plan
@@ -59,3 +62,6 @@ These files are saved automatically by R, and are not needed to reproduce the re
     3. 31_Data_Visualization.Rmd
     4. 41_Data_Analysis.Rmd
     5. FinalReport.Rmd
+
+## Source
+National Center for Health Statistics. Provisional COVID-19 Deaths by Sex and Age. Date accessed December 6, 2026. Available from https://data.cdc.gov/d/9bhg-hcku.
