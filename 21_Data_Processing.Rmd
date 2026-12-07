@@ -72,9 +72,7 @@ sum(!is.finite(covid_cleaned$pneu_pct_of_covid))
 sum(!is.finite(covid_cleaned$covid_pct_of_pneu))
 table(covid_cleaned$age_mid)
 table(covid_cleaned$Year)
-sum(duplicated(
-  covid_cleaned[, c("Year", "Month", "Sex", "Age.Group")]
-))
+sum(duplicated(covid_cleaned[, c("Year", "Month", "Sex", "Age.Group")]))
 
 ```
 

@@ -23,7 +23,7 @@ We use CDC provisional death counts to ask how age and sex relate to deaths invo
 
 The outbreak of the COVID-19 pandemic in 2020 was unique in its rate of spread throughout the world and how different demographics of individuals were disproportionately impacted by rates of infections and death tolls. Retrospectively assessing the data of death counts shows that the distribution of deaths was not uniform across populations. Accordingly, demographics factors like age and sex may be associated with differences in COVID-19 death rates, so examining these relationships can provide more insight into the impact of the COVID-19 pandemic. Additionally, diseases such as Pneumonia that may or may not develop alongside COVID-19 symptoms and can contribute to deaths can be used as a point of comparison.
 
-Our central question that motivates our analysis: How do different demographics (age and sex) relate to the distribution of recorded COVID-19 and Pneumonia deaths in the United States? Our current analysis has examined death counts of COVID-19 deaths, Pneumonia deaths, and total deaths across 11 different age groups and sexes (male and female). Additionally, we also calculated and analyzed percentage of total deaths that are attributed to either COVID-19 or Pneumonia as an additional measure to see how mortality rates varied by different demographics.
+Our central question that motivates our analysis is how do different demographics (particularly age and sex) relate to the distribution of recorded COVID-19 and Pneumonia deaths in the United States? Our current analysis has examined death counts of COVID-19 deaths, Pneumonia deaths, and total deaths across 11 different age groups and sexes (male and female). Additionally, we also calculated and analyzed percentage of total deaths that are attributed to either COVID-19 or Pneumonia as an additional measure to see how mortality rates varied by different demographics.
 
 This analysis will benefit the CDC, hospitals, and public health research because analysis of this data can be possibly used to determine who needs special attention based on their demographics and symptoms. We are trying to test a hypothesis because certain demographics of individuals appear to have a higher association with COVID-19 due to greater proportion of deaths, and we are trying to classify that demographic based on our analysis. Although we cannot directly conclude that their is a causation effect of certain demographics having a higher or lower likelihood of dying from these diseases, looking at the associations can open up assessing what possible contributing factors could be resulting in these higher and lower associations for certain demographics.
 
@@ -121,7 +121,9 @@ These line plots in Plot 9 compare the monthly average percent of COVID-19 death
 knitr::include_graphics("figures/Plot9.png")
 ```
 
-In general, these visualizations confirm that there is a strong association between older age groups and a greater count of COVID-19 or Pneumonia deaths, showing that the age demographic is an important variable. Additionally, although there did not appear to be a noticeable difference in COVID-19 death counts between males and females, the oldest age group had a higher female death count than male death count, which can largely be attributed to COVID-19 rather than Pneumonia based on the total death counts. Furthermore, a notable result was that during this pandemic period, both males and females were to have very similar percentage of monthly Pneumonia deaths that also had COVID-19, while there were more variable differences between males and females for percentages of monthly COVID-19 deaths that also had Pneumonia. This shows that it was similar trend regardless of gender for monthly Pneumonia deaths to have been co-morbid with COVID-19, but this trend did not exist for monthly COVID-19 deaths being co-morbid with Pneumonia.
+Visualization Conclusions:
+
+In general, these visualizations confirm that there is a strong association between older age groups and a greater count of COVID-19 or Pneumonia deaths, showing that the age demographic is an important variable. Additionally, although there did not appear to be a noticeable difference in COVID-19 death counts between males and females, the oldest age group had a higher female death count than male death count, which can largely be attributed to COVID-19 rather than Pneumonia based on the total death counts. One notable result was how share of COVID-19 deaths from the total and the share Pneumonia deaths from the total shared similar trends based on age and were mostly similar based on sex, so this can be further explored through t-test evaluation. Furthermore, another notable result was that during this pandemic period, both males and females were to have very similar percentage of monthly Pneumonia deaths that also had COVID-19, while there were more variable differences between males and females for percentages of monthly COVID-19 deaths that also had Pneumonia. This shows that it was similar trend regardless of gender for monthly Pneumonia deaths to have been co-morbid with COVID-19, but this trend did not exist for monthly COVID-19 deaths being co-morbid with Pneumonia.
 
 ## ANALYSIS
 We study the COVID-19 share of deaths (COVID-19 deaths out of all deaths in a group) instead of raw counts because raw counts mostly track how many people die in each group. We also ran hypothesis tests to compare groups and then two regression models. The full code and output are in [41_Data_Analysis.Rmd].
@@ -139,22 +141,34 @@ To compare COVID-19 and pneumonia directly, we ran a paired t-test on the differ
 | 2022 | -0.81 | < 0.001 |
 | 2023 | -3.06 | < 0.001 |
 
-```{r stat-1-2, echo=FALSE, fig.cap="Left: strength of association with dying of COVID-19 (Cramer's V). Right: COVID-19 minus pneumonia share of deaths, by year.", fig.align="center", out.width="48%", fig.pos="H"}
-knitr::include_graphics(c("figures/statplot1.png", "figures/statplot2.png"))
+```{r stat-1, echo=FALSE, fig.cap="strength of association with dying of COVID-19 (Cramer's V).", fig.align="center", out.width="75%", fig.pos="H"}
+knitr::include_graphics("figures/statplot1.png")
+```
+
+```{r stat-2, echo=FALSE, fig.cap="COVID-19 minus pneumonia share of deaths, by year.", fig.align="center", out.width="75%", fig.pos="H"}
+knitr::include_graphics("figures/statplot2.png")
 ```
 
 A chi-square test for trend asks whether the COVID-19 share rises in a straight line across the ordered age groups. Testing showed that it did overall and in every year (all p < 0.001). Across all years, the share goes from 0.71% for infants to 8.89% for people 85 and over. The trend is much weaker for females (chi-square = 91.4) than for males (13,879.1), because the female 85+ group is large and has a lower COVID-19 share. This flattens the straight-line fit. The shape is also not the same every year, as in 2020, 2022 and 2023,, the share rises and levels off in the oldest groups, but in 2021, it peaked at ages 45 to 54 and fell for the oldest groups, which is consistent with older adults being vaccinated first. Correlations also show that age and the COVID-19 share are strongly related overall (Spearman rho = 0.87), and that the relationship is weakest in 2021 (rho = 0.72).
 
-```{r stat-3-4, echo=FALSE, fig.cap="Left: COVID-19 share of deaths by age group, for each year. Right: COVID-19 and pneumonia share of deaths over time.", fig.align="center", out.width="48%", fig.pos="H"}
-knitr::include_graphics(c("figures/statplot3.png", "figures/statplot4.png"))
+```{r stat-3, echo=FALSE, fig.cap="COVID-19 share of deaths by age group, for each year.", fig.align="center", out.width="75%", fig.pos="H"}
+knitr::include_graphics("figures/statplot3.png")
+```
+
+```{r stat-4, echo=FALSE, fig.cap="COVID-19 and pneumonia share of deaths over time.", fig.align="center", out.width="75%", fig.pos="H"}
+knitr::include_graphics("figures/statplot4.png")
 ```
 
 ### Regression models
 
 For our regression models, we first modeled COVID-19 deaths out of all deaths with logistic regression, using age group (compared with ages 25 to 34), sex, and a separate effect for each month. The month effects account for the pandemic waves, so age and sex are compared within the same month. The data varied much more than a binomial model expects (dispersion ratio 70.2), so we used a quasi-binomial model, which corrects the standard errors. Within the same month, deaths among 45 to 84 year olds had about 2.4 to 2.5 times the odds of being COVID-19 deaths compared with 25 to 34 year olds, and the odds dip slightly for ages 85 and over (odds ratio 2.16). Below age 25, the odds are lower (roughly 0.16 for infants and 0.5 for ages 15 to 24), although the intervals for ages 1 to 14 are wide and include 1 because there are very few COVID-19 deaths in those groups. A male death had 1.11 times the odds of a female death (95% CI 1.08 to 1.15), which is a minor effect by sex. The model explains that 93.3% of the deviance and the fitted shares track the observed shares closely, but the residuals pread out at higher fitted values, which is the overdispersion noted above and the reason we use quasi-binomial standard errors.
 
-```{r stat-5-6, echo=FALSE, fig.cap="Left: odds that a death was a COVID-19 death by age group, compared with ages 25 to 34 in the same month (95% confidence intervals). Right: observed COVID-19 share (points) and logistic model fit (lines) for males.", fig.align="center", out.width="48%", fig.pos="H"}
-knitr::include_graphics(c("figures/statplot5.png", "figures/statplot6.png"))
+```{r stat-5, echo=FALSE, fig.cap="Odds that a death was a COVID-19 death by age group, compared with ages 25 to 34 in the same month (95% confidence intervals).", fig.align="center", out.width="75%", fig.pos="H"}
+knitr::include_graphics("figures/statplot5.png")
+```
+
+```{r stat-6, echo=FALSE, fig.cap="Observed COVID-19 share (points) and logistic model fit (lines) for males.", fig.align="center", out.width="75%", fig.pos="H"}
+knitr::include_graphics("figures/statplot6.png")
 ```
 
 ```{r stat-7, echo=FALSE, fig.cap="Logistic model checks: observed vs. fitted COVID-19 share (left) and Pearson residuals vs. fitted (right).", fig.align="center", out.width="75%", fig.pos="H"}
@@ -173,8 +187,12 @@ Next, we checked how well these factors predict the COVID-19 share with linear r
 
 From this, age and sex alone barely improve on the baseline. Adding time helps the most, and letting the age effect change by year gives the best model.
 
-```{r stat-8-10, echo=FALSE, fig.cap="Left: test RMSE for each linear model. Right: predicted vs. actual COVID-19 share on the test set.", fig.align="center", out.width="50%", fig.pos="H"}
-knitr::include_graphics(c("figures/statplot8.png", "figures/statplot10.png"))
+```{r stat-8, echo=FALSE, fig.cap="Test RMSE for each linear model.", fig.align="center", out.width="75%", fig.pos="H"}
+knitr::include_graphics("figures/statplot8.png")
+```
+
+```{r stat-10, echo=FALSE, fig.cap="Predicted vs. Actual COVID-19 share on the test set.", fig.align="center", out.width="75%", fig.pos="H"}
+knitr::include_graphics("figures/statplot10.png")
 ```
 
 The residual checks show that the errors are larger during the big waves, the Q-Q plot shows heavier tails than a normal distribution, and 21 test predictions were below 0%, which is impossible for a share. For that reason, we use the linear model for prediction accuracy and the logistic model for the statistical conclusions.
@@ -193,6 +211,6 @@ Our results describe groups, not individuals, and show association, not cause. T
 https://github.com/marcomanzanilla/STAT107-Project
 
 ## Summary of Individual Contribution
-* Riya Ashok: Finished Visualizations: Added three side-by-side bar plots for counts of COVID-19, Pneumonia, and Total Deaths by age group for males vs females. Edited the Final Report document, added visuals.Updated the dataset in order to include time as a factor. Updated by including 'Month' and 'Year' in the final clean version of the dataset.
-* Marco Manzanilla: Contributed to data cleaning, data processing, 00_requirements.R, wrote the paired t-test (Test 2) in 41_Data_Analysis.Rmd, updated the README, and contributed to the abstract, executive summary, data, analysis and conclusions of the final report.
-* Tirth Patel: Started Data cleaning, Created Data Visualizations by adding initial 4 plots, finished up the halfway final report. Added statistical tests and models in order to analyze the dataset and the predictors. Added functions inside the Func_Data processing file in order to assist with the models and test inside the Data Analysis file
+* Riya Ashok: Finished Visualizations: Added three side-by-side bar plots for counts of COVID-19, Pneumonia, and Total Deaths by age group for males vs females. Edited the halfway Final Report halfway sections abstract, introduction, data, plus added Visualizations. Created 02_funct_Plots.R to convert visualizations to use functions, added dotplot and additional line plots that accounted for overlap in COVID-19 and Pneumonia death shares, updated final report with new visuals. Updated the dataset in order to include time as a factor. Updated by including 'Month' and 'Year' in the final clean version of the dataset.
+* Marco Manzanilla: Contributed to data cleaning, data processing, 00_requirements.R, wrote the paired t-test (Test 2) in 41_Data_Analysis.Rmd, updated the README, and contributed to and edited the abstract and data plus writing the executive summary, analysis, statistical visualizations, and conclusions of the final report.
+* Tirth Patel: Started Data cleaning, Created 31_Data_Visualizations.Rmd by adding initial 4 plots, finished up the halfway final report. Added statistical tests plus linear regression and logistic regression models to 41_Data_Analysis.Rmd in order to analyze the dataset and the predictors. Added functions inside the Func_Data_Processing.R file in order to assist with the models and test inside the Data Analysis file.
