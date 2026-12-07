@@ -176,7 +176,7 @@ par(mar = c(5, 4, 4, 2))
 
 The upward trend with age is significant overall, in every year, and for both sexes. The straight-line trend is much weaker for females (chi-square = `r round(trend_results$Chi.Square[trend_results$Group == "Female"], 0)` vs. `r round(trend_results$Chi.Square[trend_results$Group == "Male"], 0)` for males). The female 85+ group contains a large part of all female deaths and has a lower COVID-19 share, which flattens a straight line fit across age. The plot shows the shape is not the same every year. In 2020, 2022 and 2023 the share climbs and then levels off in the oldest groups. In 2021 it peaks at ages 45-54 and then falls for the oldest groups, which fits older adults being vaccinated first. So the age pattern **changes over time**, and Model 8 tests this formally.
 
-## Test 5: Correlation tests (Pearson and Spearman)
+## Test 4: Correlation tests (Pearson and Spearman)
 
 Pearson's r measures a straight-line relationship. Spearman's rho only asks whether the two variables rise together (a monotonic relationship), so it does not need a straight line and is less sensitive to outliers. We report both.
 
