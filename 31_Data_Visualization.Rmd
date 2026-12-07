@@ -98,6 +98,3 @@ These plots show that for both monthly COVID-19 and Pneumonia deaths, males have
 plot_overlap_trends(covid_cleaned)
 ```
 These plots comparing the monthly average percent of COVID-19 deaths that have Pneumonia with the monthly average percent of Pneumonia deaths that have COVID-19, over time. The main finding is that the trend for monthly average percent of Pneumonia deaths that have COVID-19 over time aligns much more for male and females and then the trend for monthly average percent of COVID-19 deaths that have Pneumonia over time. This shows during the time span of 2020 - 2023 there were no variations in Pneumonia deaths with COVID-19 due to gender, whereas there were variations due to gender in COVID-19 deaths with Pneumonia. Additionally, the monthly average percent of Pneumonia deaths that have COVID-19 tends to be higher (with its highest peaks coming up to 65%) than the monthly average percent of COVID-19 deaths that have Pneumonia (mostly concentrated around 50%).
-
-
-

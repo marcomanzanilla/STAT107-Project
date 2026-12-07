@@ -9,3 +9,15 @@ if (!require(rmarkdown)) {        ## If package is not installed
   install.packages("rmarkdown")   ## Install
   library(rmarkdown)              ## Load package to environment.
 }
+if (!require(magrittr)) {
+  install.packages("magrittr")
+  library(magrittr)
+}
+if (!require(tidyverse)) {
+  install.packages("tidyverse")
+  library(tidyverse)
+}
+if (!require(gridExtra)) {
+  install.packages("gridExtra")
+  library(gridExtra)
+}
