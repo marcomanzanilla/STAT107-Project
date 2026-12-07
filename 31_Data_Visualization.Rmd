@@ -28,25 +28,25 @@ plot_hist_monthly(covid_cleaned, "Pneumonia.Deaths", "Distribution of Monthly Pn
 ```
 These histogram display the overall distribution and frequency of Monthly COVID-19 and Pneumonia Deaths counts (Averaged over January 2020 to September 2023). It highlights that both monthly COVID-19 and Pneumonia Death Frequencies are concentrated between 0 - 1000 Deaths and can go up to around 5000 deaths with higher monthly death counts having very small frequency. In the 0 - 1000 deaths range, the frequency of COVID deaths is approximately 700 while the frequency of Pneumonia deaths is approximately 600.
 
-## Plot 2a: Boxplot of Monthly COVID-19 and Pneumonia Deaths by Sex
+## Plot 2: Boxplot of Monthly COVID-19 and Pneumonia Deaths by Sex
 
 ```{r}
 bxp_sex_covid <- plot_box_sex(covid_cleaned, "COVID.19.Deaths", "Monthly COVID-19 Deaths by Sex", "Deaths")
 bxp_sex_pneu <- plot_box_sex(covid_cleaned, "Pneumonia.Deaths", "Monthly Pneumonia Deaths by Sex", "Deaths")
 grid.arrange(bxp_sex_covid, bxp_sex_pneu, nrow = 2)
 ```
-Plot 2a shows boxplots that compare the median, spread and range of Monthly COVID-19 and Pneumonia deaths between males and females. It shows variability and highlights that there does not seem to be a significant difference in COVID-19 Death counts between males and females, but males appear to have a slightly higher median and greater range, with the upper range (Q3) of COVID-19 death counts being slightly higher than females.
+Plot 2 shows boxplots that compare the median, spread and range of Monthly COVID-19 and Pneumonia deaths between males and females. It shows variability and highlights that there does not seem to be a significant difference in COVID-19 Death counts between males and females, but males appear to have a slightly higher median and greater range, with the upper range (Q3) of COVID-19 death counts being slightly higher than females.
 
-## Plot 2b: Boxplot of Monthly COVID-19 and Pneumonia Deaths by Age Group
+## Plot 3: Boxplot of Monthly COVID-19 and Pneumonia Deaths by Age Group
 
 ```{r}
 bxp_age_covid <- plot_box_age(covid_cleaned, "COVID.19.Deaths", "Monthly COVID-19 Deaths by Age Group ", "Monthly Deaths")
 bxp_age_pneu  <- plot_box_age(covid_cleaned, "Pneumonia.Deaths", "Monthly Pneumonia Deaths by Age Group", "Monthly Deaths")
 grid.arrange(bxp_age_covid, bxp_age_pneu, nrow = 2)
 ```
-Plot 2b shows boxplots that compare the median, spread and range of Monthly COVID-19 and Pneumonia deaths by Age Group. This shows that older age demographic groups around 50 years old and older have not only an increase in monthly death counts but also a wider interquartile range and spread as the age group increases. Additionally, it appears that have there is wider range for monthly COVID-19 deaths than monthly Pneumonia deaths in the older age groups.
+Plot 3 shows boxplots that compare the median, spread and range of Monthly COVID-19 and Pneumonia deaths by Age Group. This shows that older age demographic groups around 50 years old and older have not only an increase in monthly death counts but also a wider interquartile range and spread as the age group increases. Additionally, it appears that have there is wider range for monthly COVID-19 deaths than monthly Pneumonia deaths in the older age groups.
 
-## Plot 2c: Boxplot of Monthly COVID-19 and Pneumonia Deaths by Sex and Age Group
+## Plot 4: Boxplot of Monthly COVID-19 and Pneumonia Deaths by Sex and Age Group
 
 ```{r}
 bxp_age_sex_covid <- plot_box_age_sex(covid_cleaned, "COVID.19.Deaths", "Monthly COVID-19 Deaths by Age Group & Sex", "Monthly Deaths")
@@ -54,9 +54,9 @@ bxp_age_sex_pneu  <- plot_box_age_sex(covid_cleaned, "Pneumonia.Deaths", "Monthl
 
 grid.arrange(bxp_age_sex_covid, bxp_age_sex_pneu, nrow = 2)
 ```
-Plot 2c shows similar trends comparing between age groups to Plot 2b where there is wider range for monthly COVID-19 deaths than monthly Pneumonia deaths in the older age groups. It also shows similar trends to Plot2a for sex where males seem to have slightly higher monthly deaths by age group for both COVID-19 and Pneumonia, but not to a significant amount.
+Plot 4 shows similar trends comparing between age groups to Plot 3 where there is wider range for monthly COVID-19 deaths than monthly Pneumonia deaths in the older age groups. It also shows similar trends to Plot 2 for sex where males seem to have slightly higher monthly deaths by age group for both COVID-19 and Pneumonia, but not to a significant amount.
 
-## Plot 3: Side-by-Side Bar Plot for Male vs. Female COVID-19, Pneumonia, & Total Deaths by Age Group
+## Plot 5: Side-by-Side Bar Plot for Male vs. Female COVID-19, Pneumonia, & Total Deaths by Age Group
 
 ```{r}
 plot_byside_age_sex(covid_cleaned, "COVID.19.Deaths", "COVID-19 Deaths by Age and Sex", "COVID-19 Deaths", -7000)
@@ -65,9 +65,9 @@ plot_byside_age_sex(covid_cleaned, "Total.Deaths", "Total Deaths by Age and Sex"
 ```
 These are side-by-side bar plots that show the count comparison of COVID-19, Pneumonia, and Total Deaths based on 11 different age groups while also differentiating between the counts for males vs females. 
 
-Between all 3 barplots, the death counts of COVID-19, Pneumonia, and total deaths increase as age group increases. Typically males have a higher death count per age group than females until the oldest age group of 85 years and over, where females have a higher death count than males
+Between all 3 barplots, the death counts of COVID-19, Pneumonia, and total deaths increase as age group increases. Typically males have a higher death count per age group than females until the oldest age group of 85 years and over, where females have a higher death count than males.
 
-## Plot 4: Side-by-Side Line Plots for COVID-19 vs. Pneumonia Share of Deaths by Age and Sex
+## Plot 6: Side-by-Side Line Plots for COVID-19 vs. Pneumonia Share of Deaths by Age and Sex
 
 ```{r}
 plot_share_by_sex_age(covid_cleaned)
@@ -76,7 +76,7 @@ These line plots compares how much of all deaths in each age group are due to CO
 
 Both COVID-19 and pneumonia related deaths increase as age increases, so age has a visible effect on deaths. Sex does not appear to have a large effect between them, as the two lines follow similar patterns. However, at ages 85 and older, the shares drop for females by about 2-3% in both COVID-19 and pneumonia while males stay near 10%.
 
-## Plot 5: Average % Overlap of Covid & Pneumonia based on Sex and Age Group
+## Plot 7: Average % Overlap of COVID-19 & Pneumonia based on Sex and Age Group
 
 ```{r}
 plot_overlap_by_age(covid_cleaned)
@@ -85,14 +85,14 @@ For the plot that shows the average percent of COVID-19 Deaths that also had Pne
 
 For the plot that shows the average percent of Pneumonia Deaths that also had COVID, for both males and females generally the percentage of COVID-19 deaths that had Pneumonia increases as age group (age) increases. . Like the other plot, there is no correlation where males have higher percentage of pneumonia deaths with COVID-19 than females or vice versa.
 
-##Plot 6: Monthly COVID-19 and Pneumonia Deaths by Age from 2020 - 2023 by Sex
+##Plot 8: Monthly COVID-19 and Pneumonia Deaths by Age from 2020 - 2023 by Sex
 
 ```{r}
 plot_monthly_trends(covid_cleaned)
 ```
 These plots show that for both monthly COVID-19 and Pneumonia deaths, males have higher death counts than females. Additionally, COVID-19 and Pneumonia Deaths appear to have a similar upward and downward death count trends between January 2020 to September 2023, where there is mid-spike in mid-2020, a huge spike in late 2020 and early 2021, a huge dip in mid-2021, and a mid-spike late 2021 and early 2022, and then the monthly death counts stay low during 2022 and 2023.
 
-##Plot 7: Monthly Overlap Share for COVID-19 and Pneumonia Deaths from 2020 - 2023 by Sex
+##Plot 9: Monthly Overlap Share for COVID-19 and Pneumonia Deaths from 2020 - 2023 by Sex
 
 ```{r}
 plot_overlap_trends(covid_cleaned)

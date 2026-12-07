@@ -20,6 +20,9 @@ Installs (if not already installed) and loads the packages used, which are knitr
 #### 01_funct_Data_Processing.R
 Holds the helper functions used across the analysis: clean_counts(), percent_of(), get_age_mid(), make_period(), covid_status_table(), cramers_v(), chisq_summary(), trend_summary(), cor_summary(), f_test_summary(), deviance_explained(), dispersion_ratio(), rmse(), r_squared(), and fmt_p(), plus the age_levels vector. Each function is commented with its inputs and outputs
 
+#### 02_funct_Plots.R
+Holds helper functions and functions to create specific plots like histograms, boxplots, side-by-side boxplots, side-by-side barplots, dotplots, and lineplots using ggplot2 package from tidyverse plus magrittr and gridExtra packages
+
 #### 11_Data_Cleaning.Rmd
 Reads the raw CSV, keeps national totals by sex and age group, converts counts to numbers, and saves 12_DataSaving.RData
 
@@ -41,14 +44,15 @@ Statistical tests and models. Includes chi-square tests of independence, a paire
 #### FinalReport.Rmd (and .pdf)
 Half-way report including the abstract, introduction, executive summary, data, visualization, and analysis plan
 For visualizations section: All 8 visualizations included from "figures" folder
-- figures/Plot1.png: Histogram of COVID-19 Deaths Distributions, from [31_Data_Visualization.Rmd] file
-- figures/Plot2.png: Boxplot of COVID-19 Deaths by Sex, from [31_Data_Visualization.Rmd] file
-- figures/Plot3.png: Bar Plot of COVID-19 deaths by Age, from [31_Data_Visualization.Rmd] file
-- figures/Plot4.png: Line Plot for percentage of all deaths that are COVID, from [31_Data_Visualization.Rmd] file
-- figures/Plot5.png: Side-by-Side Line Plots for COVID-19 vs. Pneumonia Share of Deaths by Age and Sex, from [31_Data_Visualization.Rmd] file
-- figures/Plot6.png: Side-by-Side Bar Plot for Male vs. Female COVID-19 Deaths by Age Group, from [31_Data_Visualization.Rmd] file
-- figures/Plot7.png: Side-by-Side Bar Plot for Male vs. Female Pneumonia Deaths by Age Group, from [31_Data_Visualization.Rmd] file
-- figures/Plot8.png: Side-by-Side Bar Plot for Male vs. Female Total Deaths by Age Group, from [31_Data_Visualization.Rmd] file 
+- figures/Plot1.png: Histograms of Monthly COVID-19 and Pneumonia Deaths Distributions, from [31_Data_Visualization.Rmd] file
+- figures/Plot2.png: Boxplot of Monthly COVID-19 and Pneumonia Deaths by Sex, from [31_Data_Visualization.Rmd] file
+- figures/Plot3.png: Boxplot of Monthly COVID-19 and Pneumonia Deaths by Age Group, from [31_Data_Visualization.Rmd] file
+- figures/Plot4.png: Boxplot of Monthly COVID-19 and Pneumonia Deaths by Sex and Age Group, from [31_Data_Visualization.Rmd] file
+- figures/Plot5.png: Side-by-Side Bar Plots for Male vs. Female COVID-19, Pneumonia, & Total Deaths by Age Group, from [31_Data_Visualization.Rmd] file
+- figures/Plot6.png: Side-by-Side Line Plots for COVID-19 vs. Pneumonia Share of Deaths by Age and Sex, from [31_Data_Visualization.Rmd] file
+- figures/Plot7.png: Average % Overlap of Covid & Pneumonia based on Sex and Age Group, from [31_Data_Visualization.Rmd] file
+- figures/Plot8.png: Monthly COVID-19 and Pneumonia Deaths by Age from 2020 - 2023 by Sex, from [31_Data_Visualization.Rmd] file 
+- figures/Plot9.png: Monthly Overlap Share for COVID-19 and Pneumonia Deaths from 2020 - 2023 by Sex, from [31_Data_Visualization.Rmd] file 
 
 #### RData and Rhistory
 These files are saved automatically by R, and are not needed to reproduce the results
