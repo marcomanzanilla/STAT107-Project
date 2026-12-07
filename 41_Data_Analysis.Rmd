@@ -240,7 +240,7 @@ Age is strongly and positively correlated with the COVID-19 share overall (Spear
 
 # Part 2: Models
 
-## Model 6: Logistic regression (binomial, adjusting for time)
+## Model 1: Logistic regression (binomial, adjusting for time)
 
 Each row of `covid_cleaned` is a group of deaths in one month, with some COVID-19 deaths and some non-COVID deaths. A binomial logistic regression models exactly this: `cbind(COVID deaths, non-COVID deaths)`. Predictors:
 
@@ -325,7 +325,7 @@ par(mfrow = c(1, 1))
 
 The model follows the waves well for both groups, because the month effects carry the timing. It misses part of the 2021 Delta wave for the 35-44 group: it uses the same age effect in every month, but in 2021 middle-aged adults were hit harder relative to older adults. Model 8 tests whether letting the age effect change by year fixes this.
 
-## Model 7: Linear regression with time, tested on held-out data
+## Model 2: Linear regression with time, tested on held-out data
 
 Here the outcome is `covid_pct_of_all` (a percent) and we use ordinary linear regression (`lm`). To measure real predictive accuracy and not just fit, we randomly split the 990 rows into an **80% training set** and a **20% test set**. Each model is fit on the training set only and judged on the test set, which it has never seen.
 

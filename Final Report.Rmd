@@ -193,6 +193,6 @@ Our results describe groups, not individuals, and show association, not cause. T
 https://github.com/marcomanzanilla/STAT107-Project
 
 ## Summary of Individual Contribution
-* Riya Ashok: Finished Visualizations: Added three side-by-side bar plots for counts of COVID-19, Pneumonia, and Total Deaths by age group for males vs females. Edited the Final Report document, added visuals.
+* Riya Ashok: Finished Visualizations: Added three side-by-side bar plots for counts of COVID-19, Pneumonia, and Total Deaths by age group for males vs females. Edited the Final Report document, added visuals.Updated the dataset in order to include time as a factor. Updated by including 'Month' and 'Year' in the final clean version of the dataset.
 * Marco Manzanilla: Contributed to data cleaning, data processing, 00_requirements.R, wrote the paired t-test (Test 2) in 41_Data_Analysis.Rmd, updated the README, and contributed to the abstract, executive summary, data, analysis and conclusions of the final report.
-* Tirth Patel: Started Data cleaning, Created Data Visualizations by adding initial 4 plots, finished up final report
+* Tirth Patel: Started Data cleaning, Created Data Visualizations by adding initial 4 plots, finished up the halfway final report. Added statistical tests and models in order to analyze the dataset and the predictors. Added functions inside the Func_Data processing file in order to assist with the models and test inside the Data Analysis file
