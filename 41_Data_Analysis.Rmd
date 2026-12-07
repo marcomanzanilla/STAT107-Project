@@ -174,7 +174,7 @@ legend("topleft", legend = colnames(share_mat),
 par(mar = c(5, 4, 4, 2))
 ```
 
-The upward trend with age is significant overall, in every year, and for both sexes. The straight-line trend is much weaker for females (chi-square = `r round(trend_results$Chi.Square[trend_results$Group == "Female"], 0)` vs. `r round(trend_results$Chi.Square[trend_results$Group == "Male"], 0)` for males). The female 85+ group contains a large part of all female deaths and has a lower COVID-19 share, which flattens a straight line fit across age. The plot shows the shape is not the same every year. In 2020, 2022 and 2023 the share climbs and then levels off in the oldest groups. In 2021 it peaks at ages 45-54 and then falls for the oldest groups, which fits older adults being vaccinated first. So the age pattern **changes over time**, and Model 8 tests this formally.
+The upward trend with age is significant overall, in every year, and for both sexes. The straight-line trend is much weaker for females (chi-square = `r round(trend_results$Chi.Square[trend_results$Group == "Female"], 0)` vs. `r round(trend_results$Chi.Square[trend_results$Group == "Male"], 0)` for males). The female 85+ group contains a large part of all female deaths and has a lower COVID-19 share, which flattens a straight line fit across age. The plot shows the shape is not the same every year. In 2020, 2022 and 2023 the share climbs and then levels off in the oldest groups. In 2021 it peaks at ages 45-54 and then falls for the oldest groups, which fits older adults being vaccinated first. So the age pattern **changes over time**, and Model 2 checks this.
 
 ## Test 4: Correlation tests (Pearson and Spearman)
 
@@ -286,7 +286,7 @@ mtext("Age Group", side = 1, line = 6)
 par(mar = c(5, 4, 4, 2))
 ```
 
-**Interpretation.** Compared with 25-34 year olds who died in the same month, a death among 45-84 year olds was about `r round(min(age_or[c("age_group45-54 years", "age_group55-64 years", "age_group65-74 years", "age_group75-84 years"), 1]), 1)` to `r round(max(age_or[c("age_group45-54 years", "age_group55-64 years", "age_group65-74 years", "age_group75-84 years"), 1]), 1)` times as likely (in odds) to be from COVID-19. The odds level off after age 45 and dip slightly for 85+ (OR = `r round(age_or["age_group85 years and over", 1], 2)`). Children and infants have much lower odds. A male death has `r round(or_table["SexMale", 1], 2)` times the odds of being a COVID-19 death compared with a female death of the same age in the same month (95% CI `r round(or_table["SexMale", 2], 2)` to `r round(or_table["SexMale", 3], 2)`). That is a real but modest sex effect, much smaller than the age effects.
+**Interpretation.** Compared with 25-34 year olds who died in the same month, a death among 45-84 year olds was about `r round(min(age_or[c("age_group45-54 years", "age_group55-64 years", "age_group65-74 years", "age_group75-84 years"), 1]), 1)` to `r round(max(age_or[c("age_group45-54 years", "age_group55-64 years", "age_group65-74 years", "age_group75-84 years"), 1]), 1)` times as likely (in odds) to be from COVID-19. The odds level off after age 45 and dip slightly for 85+ (OR = `r round(age_or["age_group85 years and over", 1], 2)`). Below age 25 the odds are lower, although the intervals for ages 1 to 14 are wide and include 1 A male death has `r round(or_table["SexMale", 1], 2)` times the odds of being a COVID-19 death compared with a female death of the same age in the same month (95% CI `r round(or_table["SexMale", 2], 2)` to `r round(or_table["SexMale", 3], 2)`). That is a real but modest sex effect, much smaller than the age effects.
 
 **Does the model fit?** It explains `r round(deviance_explained(logit_main), 1)`% of the deviance (a pseudo R-squared for logistic regression). Below are the observed and fitted COVID-19 shares over time for two example groups, plus observed vs. fitted for all rows.
 
@@ -323,7 +323,7 @@ abline(h = 0, col = "red", lwd = 2)
 par(mfrow = c(1, 1))
 ```
 
-The model follows the waves well for both groups, because the month effects carry the timing. It misses part of the 2021 Delta wave for the 35-44 group: it uses the same age effect in every month, but in 2021 middle-aged adults were hit harder relative to older adults. Model 8 tests whether letting the age effect change by year fixes this.
+The model follows the waves well for both groups, because the month effects carry the timing. It misses part of the 2021 Delta wave for the 35-44 group: it uses the same age effect in every month, but in 2021 middle-aged adults were hit harder relative to older adults. Model 2 tests whether letting the age effect change by year helps.
 
 ## Model 2: Linear regression with time, tested on held-out data
 
@@ -353,7 +353,7 @@ lm_formulas <- list(
 lm_fits <- lapply(lm_formulas, function(f) lm(f, data = train))
 
 # predict() can warn about the age x year model being "rank-deficient";
-# as in Model 8 this is only the 3 redundant year columns, so the
+# this is only the 3 redundant year columns, so the
 # predictions are still correct and the warning is suppressed.
 test_preds <- lapply(lm_fits, function(m) suppressWarnings(predict(m, newdata = test)))
 
@@ -401,13 +401,13 @@ abline(0, 1, col = "red", lwd = 2)
 sum(best_pred < 0)   # number of impossible negative predictions
 ```
 
-The predictions follow the actual values closely along the 45-degree line. The residual plots show the usual weak points of a linear model for percentages. The spread of the errors is not constant: it is larger during the big waves, when shares are high. The Q-Q plot shows heavier tails than a normal distribution. `r sum(best_pred < 0)` test predictions were below 0%, which is impossible for a share. Model 6 (logistic regression) avoids these problems because it is built for proportions. So we use the linear model for prediction accuracy and Model 6 for the statistical conclusions.
+The predictions follow the actual values closely along the 45-degree line. The residual plots show the usual weak points of a linear model for percentages. The spread of the errors is not constant: it is larger during the big waves, when shares are high. The Q-Q plot shows heavier tails than a normal distribution. `r sum(best_pred < 0)` test predictions were below 0%, which is impossible for a share. Model 1 (logistic regression) avoids these problems because it is built for proportions. So we use the linear model for prediction accuracy and Model 1 for the statistical conclusions.
 
 
 # Summary of findings
 
-1. **Time (pandemic waves) is the strongest factor** in whether a death was due to COVID-19. It has the largest Cramer's V (Test 1), explains the most deviance (Model 8), and gives the largest drop in prediction error (Model 10).
-2. **Age is the strongest demographic factor.** The COVID-19 share rises with age in every year (Tests 3 and 5). Within the same month, deaths among 45-84 year olds have roughly 2.4 times the odds of being COVID-19 deaths compared with 25-34 year olds (Model 6). The rise levels off after about age 45, so a straight-line age effect is not enough (Model 8).
-3. **Sex has a small but statistically significant effect.** Male deaths have slightly higher odds of being COVID-19 deaths (Model 6). Sex adds much less to the models than age does (Model 8). The higher female COVID-19 count at 85+ in our earlier plots reflects there being more women in that age group, not a higher female COVID-19 share.
-4. **The age pattern changed over time.** In 2021, middle-aged adults were hit hardest relative to older adults (Test 3), and an age x year interaction significantly improves both the logistic model (Model 8) and the predictions (Model 10)
+1. **Time (pandemic waves) is the strongest factor** in whether a death was due to COVID-19. It has the largest Cramer's V (Test 1), and gives the largest drop in prediction error (Model 2)
+2. **Age is the strongest demographic factor.** The COVID-19 share rises with age in every year (Tests 3 and 4). Within the same month, deaths among 45-84 year olds have roughly 2.4 times the odds of being COVID-19 deaths compared with 25-34 year olds (Model 1). The rise levels off after about age 45, as the odds ratios in Model 1 show.
+3. **Sex has a small but statistically significant effect.** Male deaths have slightly higher odds of being COVID-19 deaths (Model 1). Sex adds much less than age does (Test 1). The higher female COVID-19 count at 85+ in our earlier plots reflects there being more women in that age group, not a higher female COVID-19 share.
+4. **The age pattern changed over time.** In 2021, middle-aged adults were hit hardest relative to older adults (Test 3), and letting the age effect change by year gives the best predictions on held-out data (Model 2)
 5. **COVID-19 and pneumonia account for similar shares of deaths overall**, but which one is larger depends on the year (Test 2). COVID-19 was slightly lower in 2020 and 2022, higher in 2021, and much lower in 2023.

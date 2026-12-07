@@ -40,7 +40,9 @@ Statistical tests and models. Includes chi-square tests of independence, a paire
 
 #### FinalReport.Rmd (and .pdf)
 Final report with the abstract, introduction, executive summary, data, visualizations, analysis, conclusions, and individual contributions
+
 For visualizations section: All 9 plot visualizations included from "figures" folder
+
 - figures/Plot1.png: Histograms of Monthly COVID-19 and Pneumonia Deaths Distributions, from [31_Data_Visualization.Rmd] file
 - figures/Plot2.png: Boxplot of Monthly COVID-19 and Pneumonia Deaths by Sex, from [31_Data_Visualization.Rmd] file
 - figures/Plot3.png: Boxplot of Monthly COVID-19 and Pneumonia Deaths by Age Group, from [31_Data_Visualization.Rmd] file
@@ -48,9 +50,11 @@ For visualizations section: All 9 plot visualizations included from "figures" fo
 - figures/Plot5.png: Side-by-Side Bar Plots for Male vs. Female COVID-19, Pneumonia, & Total Deaths by Age Group, from [31_Data_Visualization.Rmd] file
 - figures/Plot6.png: Side-by-Side Line Plots for COVID-19 vs. Pneumonia Share of Deaths by Age and Sex, from [31_Data_Visualization.Rmd] file
 - figures/Plot7.png: Average % Overlap of Covid & Pneumonia based on Sex and Age Group, from [31_Data_Visualization.Rmd] file
-- figures/Plot8.png: Monthly COVID-19 and Pneumonia Deaths by Age from 2020 - 2023 by Sex, from [31_Data_Visualization.Rmd] file 
+- figures/Plot8.png: Monthly COVID-19 and Pneumonia Deaths by Age from 2020 - 2023 by Sex, from [31_Data_Visualization.Rmd] file
 - figures/Plot9.png: Monthly Overlap Share for COVID-19 and Pneumonia Deaths from 2020 - 2023 by Sex, from [31_Data_Visualization.Rmd] file
+
 For analysis section: All 10 statistical figures included from "figures" folder. These were exported from the plots in [41_Data_Analysis.Rmd]
+
 - figures/statplot1.png: Strength of Association with Dying of COVID-19 (Cramer's V), from [41_Data_Analysis.Rmd] file
 - figures/statplot2.png: Boxplot of COVID-19 minus Pneumonia Share of Deaths by Year, from [41_Data_Analysis.Rmd] file
 - figures/statplot3.png: COVID-19 Share of Deaths by Age Group for Each Year, from [41_Data_Analysis.Rmd] file
@@ -61,7 +65,6 @@ For analysis section: All 10 statistical figures included from "figures" folder.
 - figures/statplot8.png: Test RMSE for the Linear Regression Models, from [41_Data_Analysis.Rmd] file
 - figures/statplot9.png: Linear Model Residual and Q-Q Plots, from [41_Data_Analysis.Rmd] file
 - figures/statplot10.png: Test Set Predicted vs. Actual COVID-19 Share, from [41_Data_Analysis.Rmd] file
-
 #### RData and Rhistory
 These files are saved automatically by R, and are not needed to reproduce the results
 
